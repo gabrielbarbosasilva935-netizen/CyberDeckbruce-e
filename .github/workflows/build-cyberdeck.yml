@@ -1,18 +1,47 @@
 name: Build CyberDeck Bruce
-on: [push]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: pip install platformio
-      - run: pio run -e CyberDeck
-      - run: |
+      - name: Check out CyberDeck configuration
+        uses: actions/checkout@v4
+
+      - name: Check out Bruce firmware source
+        uses: actions/checkout@v4
+        with:
+          repository: BruceDevices/firmware
+          ref: main
+          path: bruce-firmware
+          submodules: recursive
+
+      - name: Install CyberDeck board configuration
+        run: cp -a boards/CyberDeck bruce-firmware/boards/CyberDeck
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build CyberDeck firmware
+        working-directory: bruce-firmware
+        run: pio run -e CyberDeck
+
+      - name: Merge firmware binary
+        working-directory: bruce-firmware
+        run: |
           pip install esptool
-          esptool.py --chip esp32s3 merge_bin -o Bruce-CyberDeck.bin --flash_mode dio --flash_size 16MB 0x0 .pio/build/CyberDeck/bootloader.bin 0x8000 .pio/build/CyberDeck/partitions.bin 0x10000 .pio/build/CyberDeck/firmware.bin
-      - uses: actions/upload-artifact@v4
+          esptool.py --chip esp32s3 merge_bin -o ../Bruce-CyberDeck.bin --flash_mode dio --flash_size 16MB 0x0 .pio/build/CyberDeck/bootloader.bin 0x8000 .pio/build/CyberDeck/partitions.bin 0x10000 .pio/build/CyberDeck/firmware.bin
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
         with:
           name: Bruce-CyberDeck
           path: Bruce-CyberDeck.bin
