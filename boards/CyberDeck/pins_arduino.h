@@ -8,12 +8,26 @@
 #define TFT_BL -1
 
 // Arduino core default peripheral aliases
+#ifdef __cplusplus
+#ifndef SDA
 #define SDA 47
+#endif
+#ifndef SCL
 #define SCL 48
+#endif
+#ifndef SCK
 #define SCK TFT_SCK
+#endif
+#ifndef MISO
 #define MISO CC1101_MISO
+#endif
+#ifndef MOSI
 #define MOSI TFT_MOSI
+#endif
+#ifndef SS
 #define SS TFT_CS
+#endif
+#endif
 
 #define CC1101_SCK 18
 #define CC1101_MOSI 17
