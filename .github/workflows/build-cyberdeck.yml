@@ -30,6 +30,28 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
+      - name: Configure Arduino core default pins
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          framework = Path.home() / ".platformio/packages/framework-arduinoespressif32"
+          wire = framework / "libraries/Wire/src/Wire.cpp"
+          spi = framework / "libraries/SPI/src/SPI.cpp"
+
+          wire_text = wire.read_text()
+          wire_text = wire_text.replace("sdaPin = SDA;", "sdaPin = 47;")
+          wire_text = wire_text.replace("sclPin = SCL;", "sclPin = 48;")
+          wire.write_text(wire_text)
+
+          spi_text = spi.read_text()
+          spi_text = spi_text.replace("_sck = (_spi_num == FSPI) ? SCK : -1;", "_sck = (_spi_num == FSPI) ? 12 : -1;")
+          spi_text = spi_text.replace("_miso = (_spi_num == FSPI) ? MISO : -1;", "_miso = (_spi_num == FSPI) ? 16 : -1;")
+          spi_text = spi_text.replace("_mosi = (_spi_num == FSPI) ? MOSI : -1;", "_mosi = (_spi_num == FSPI) ? 11 : -1;")
+          spi_text = spi_text.replace("_ss = (_spi_num == FSPI) ? SS : -1;", "_ss = (_spi_num == FSPI) ? 10 : -1;")
+          spi.write_text(spi_text)
+          PY
+
       - name: Build CyberDeck firmware
         working-directory: bruce-firmware
         run: pio run -e CyberDeck
