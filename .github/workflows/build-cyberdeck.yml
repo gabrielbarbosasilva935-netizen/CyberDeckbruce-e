@@ -32,6 +32,8 @@ jobs:
 
       - name: Configure Arduino core default pins
         run: |
+          cd bruce-firmware
+          pio pkg install -e CyberDeck
           python3 - <<'PY'
           from pathlib import Path
 
