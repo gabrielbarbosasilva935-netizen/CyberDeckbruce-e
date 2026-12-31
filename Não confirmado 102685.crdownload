@@ -1,0 +1,53 @@
+; CyberDeck - ESP32-S3 N16R8 + ST7735 1.8" 128x160 + CC1101 + NRF24 + 5 botoes
+[env:CyberDeck]
+board = esp32s3
+board_build.arduino.memory_type = qio_opi
+board_build.flash_mode = qio
+board_build.f_flash = 80000000L
+board_build.partitions = custom_16Mb.csv
+board_upload.flash_size = 16MB
+board_upload.maximum_size = 16777216
+
+build_src_filter = ${env.build_src_filter} +<../boards/CyberDeck>
+
+build_flags =
+	${env.build_flags}
+	-Iboards/CyberDeck
+
+	; ESP32-S3
+	-DBOARD_HAS_PSRAM=1
+	-DARDUINO_USB_MODE=1
+	-DARDUINO_USB_CDC_ON_BOOT=1
+
+	; 5 botoes
+	-DHAS_5_BUTTONS
+	-DBTN_ALIAS='"OK"'
+
+	; Tela
+	-DUSE_TFT_ESPI=1
+	-DUSER_SETUP_LOADED=1
+	-DUSE_HSPI_PORT=1
+	-DST7735_DRIVER=1
+	-DST7735_BLACKTAB
+	-DTFT_WIDTH=128
+	-DTFT_HEIGHT=160
+	-DTFT_SCLK=12
+	-DTFT_MOSI=11
+	-DTFT_MISO=-1
+	-DTFT_CS=10
+	-DTFT_DC=9
+	-DTFT_RST=8
+	-DTFT_BL=-1
+	-DTOUCH_CS=-1
+	-DSMOOTH_FONT=1
+	-DSPI_FREQUENCY=27000000
+	-DROTATION=1
+
+	; Geral
+	-DGROVE_SDA=47
+	-DGROVE_SCL=48
+	-DALLOW_ALL_GPIO_FOR_IR_RF=1
+	-DDEVICE_NAME='"CyberDeck"'
+
+lib_deps =
+	${env.lib_deps}
